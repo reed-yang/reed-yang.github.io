@@ -128,27 +128,12 @@ sup { font-size: 0.7em; line-height: 0; margin: 0 2px; }
 .lede { border-top: 1px solid var(--rule); padding-top: 32px; margin: 36px 0 0; font-size: 21px; line-height: 1.5; }
 main > section { margin-top: var(--section-gap); }
 main > section.sec-player { margin-top: 48px; }
-.trailer { position: relative; margin-top: 26px; }
+.trailer { margin-top: 26px; }
 .trailer video {
   display: block; width: 100%; height: auto; aspect-ratio: 16 / 9;
   border-radius: 6px; background: #f4f6f5;
 }
-.trailer button {
-  position: absolute; inset: 0; width: 100%; padding: 0; margin: 0;
-  background: transparent; border: 0; text-align: left;
-}
-.trailer button > span {
-  position: absolute; top: 18%; right: 8%; display: flex; align-items: center; gap: 10px;
-  padding: 12px 20px; border-radius: 28px; color: white;
-  font: 500 17px/24px var(--sans); background: var(--accent);
-}
-.trailer button:hover > span { background: var(--blue); }
-.trailer button span span { font-weight: 400; opacity: .88; font-size: 15px; }
-.trailer .lucide-play { fill: currentColor; width: 16px; }
 @media (max-width: 549px) {
-  .trailer button > span { top: 6%; right: 4%; gap: 6px; padding: 6px 12px; font-size: 14px; }
-  .trailer button span span { font-size: 13px; }
-  .trailer .lucide-play { width: 14px; }
   main > section.sec-player { margin-top: 34px; }
 }
 section > * { margin: 0; }
