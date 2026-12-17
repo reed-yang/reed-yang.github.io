@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 358 232">
+<defs><clipPath id="f6-c-p-0"><rect x="0" y="0" width="114" height="85.5" rx="4"/></clipPath><clipPath id="f6-c-p-80"><rect x="122" y="0" width="114" height="85.5" rx="4"/></clipPath><clipPath id="f6-c-p-160"><rect x="244" y="0" width="114" height="85.5" rx="4"/></clipPath><clipPath id="f6-c-p-272"><rect x="61" y="121.5" width="114" height="85.5" rx="4"/></clipPath><clipPath id="f6-c-p-900"><rect x="183" y="121.5" width="114" height="85.5" rx="4"/></clipPath></defs>
+<image href="fig/frames/f6-step-0.webp" x="0" y="0" width="114" height="85.5" preserveAspectRatio="xMidYMid slice" clip-path="url(#f6-c-p-0)"/>
+<text x="0" y="104.5">Step 0</text>
+<image href="fig/frames/f6-step-80.webp" x="122" y="0" width="114" height="85.5" preserveAspectRatio="xMidYMid slice" clip-path="url(#f6-c-p-80)"/>
+<text x="122" y="104.5">Step 80</text>
+<image href="fig/frames/f6-step-160.webp" x="244" y="0" width="114" height="85.5" preserveAspectRatio="xMidYMid slice" clip-path="url(#f6-c-p-160)"/>
+<text x="244" y="104.5">Step 160</text>
+<image href="fig/frames/f6-step-272.webp" x="61" y="121.5" width="114" height="85.5" preserveAspectRatio="xMidYMid slice" clip-path="url(#f6-c-p-272)"/>
+<text x="61" y="226">Step 272</text>
+<image href="fig/frames/f6-step-900.webp" x="183" y="121.5" width="114" height="85.5" preserveAspectRatio="xMidYMid slice" clip-path="url(#f6-c-p-900)"/>
+<text x="183" y="226">Step 900</text>
+</svg>

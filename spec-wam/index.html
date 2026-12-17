@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spec-WAM: Efficient World-Action Models with Feedback-Grounded Speculative Inference</title>
+<meta name="description" content="Spec-WAM drafts the next video and actions while the robot is still executing the current chunk, then checks the draft against the observation that actually arrives.">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#500000">
+<link rel="canonical" href="https://reed-yang.github.io/spec-wam/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://reed-yang.github.io/spec-wam/">
+<meta property="og:title" content="Spec-WAM: Efficient World-Action Models with Feedback-Grounded Speculative Inference">
+<meta property="og:description" content="Spec-WAM drafts the next video and actions while the robot is still executing the current chunk, then checks the draft against the observation that actually arrives.">
+<meta property="og:image" content="https://reed-yang.github.io/spec-wam/media/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Two paired real-robot trials side by side, native inference and Spec-WAM, with the decision timeline drawn under them.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/IBMPlexSans-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="media/trailer-poster.png" as="image" fetchpriority="high">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="player.css">
+<noscript><style>.fig-svg { display: none; }</style></noscript>
+<script src="page.js" defer></script>
+<script src="player.js" defer></script>
+</head>
+<body id="top">
+<svg class="sw-defs" aria-hidden="true" focusable="false" width="0" height="0">
+  <defs>
+    <pattern id="sw-hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect class="sw-hatch-line" x="0" y="0" width="1" height="5"/>
+    </pattern>
+  </defs>
+</svg>
+
+<div class="bar" hidden>
+  <a href="#top" aria-label="Spec-WAM, back to top"><span class="wordmark"><span>Spec</span>-WAM</span></a>
+  <a class="quick" href="#demo"><svg aria-hidden="true" class="lucide lucide-circle-play" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M9 9.003a1 1 0 0 1 1.517-.859l4.997 2.997a1 1 0 0 1 0 1.718l-4.997 2.997A1 1 0 0 1 9 14.996z" /> <circle cx="12" cy="12" r="10" /> </svg>Demo</a>
+  <a class="quick" href="#results"><svg aria-hidden="true" class="lucide lucide-chart-no-axes-combined" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M12 16v5" /> <path d="M16 14.639V21" /> <path d="M20 10.656V21" /> <path d="m22 3-8.646 8.646a.5.5 0 0 1-.708 0L9.354 8.354a.5.5 0 0 0-.707 0L2 15" /> <path d="M4 18.463V21" /> <path d="M8 14.656V21" /> </svg>Results</a>
+  <button type="button" aria-controls="sections" aria-expanded="false" title="Sections" aria-label="Sections"><svg aria-hidden="true" class="lucide lucide-menu" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M4 5h16" /> <path d="M4 12h16" /> <path d="M4 19h16" /> </svg><svg aria-hidden="true" class="lucide lucide-x" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M18 6 6 18" /> <path d="m6 6 12 12" /> </svg></button>
+</div>
+<nav id="sections" aria-label="Sections" hidden>
+    <a href="#overview">Overview</a>
+    <a href="#trailer">Trailer</a>
+    <a href="#demo">Demo</a>
+    <a href="#measure">Latency</a>
+    <a href="#abstract">Abstract</a>
+    <a href="#method">Method</a>
+    <a href="#results">Results</a>
+    <a href="#trials">Real robot</a>
+    <a href="#limitations">Limitations</a>
+</nav>
+
+<header class="masthead col" id="overview">
+  <h1><span class="nw">Spec-WAM:</span> Efficient <span class="nw">World-Action</span> Models with <span class="nw">Feedback-Grounded</span> Speculative Inference</h1>
+  <ul class="authors">
+    <li>Siyuan Yang<sup>1,*</sup></li>
+    <li>Ping He<sup>2,*</sup></li>
+    <li>Soheil Kolouri<sup>2</sup></li>
+    <li>Zhengzhong Tu<sup>1</sup></li>
+  </ul>
+  <p class="affil"><span><sup>1</sup>Texas A&amp;M University</span><span><sup>2</sup>Vanderbilt University</span><span><sup>*</sup>Equal contribution</span></p>
+  <div class="actions">
+    <a href="#demo"><svg aria-hidden="true" class="lucide lucide-circle-play" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M9 9.003a1 1 0 0 1 1.517-.859l4.997 2.997a1 1 0 0 1 0 1.718l-4.997 2.997A1 1 0 0 1 9 14.996z" /> <circle cx="12" cy="12" r="10" /> </svg>Demo</a>
+    <a href="#results"><svg aria-hidden="true" class="lucide lucide-chart-no-axes-combined" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M12 16v5" /> <path d="M16 14.639V21" /> <path d="M20 10.656V21" /> <path d="m22 3-8.646 8.646a.5.5 0 0 1-.708 0L9.354 8.354a.5.5 0 0 0-.707 0L2 15" /> <path d="M4 18.463V21" /> <path d="M8 14.656V21" /> </svg>Results</a>
+    <a href="mailto:siyuan@tamu.edu"><svg aria-hidden="true" class="lucide lucide-mail" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7" /> <rect x="2" y="4" width="20" height="16" rx="2" /> </svg>Contact</a>
+  </div>
+  <p class="lede"><strong>Spec-WAM</strong> reduces the time a robot waits for its next action. It checks multiple denoising steps in one batch and drafts the next decision while the robot moves. Both use the same pretrained model, without additional training.</p>
+</header>
+
+<main>
+<section class="col trailer" id="trailer" aria-label="Spec-WAM trailer">
+  <video controls playsinline preload="none" width="1920" height="1080" poster="media/trailer-poster.png" src="media/trailer-90s.mp4" aria-label="Spec-WAM trailer, 90 seconds">
+    <track kind="subtitles" srclang="en" label="English" src="media/trailer-en.vtt">
+    <track kind="subtitles" srclang="zh-Hans" label="简体中文" src="media/trailer-zh-Hans.vtt">
+    <a href="media/trailer-90s.mp4">Watch the trailer</a>
+  </video>
+  <button type="button" hidden aria-label="Play the 90-second Spec-WAM trailer">
+    <span><svg aria-hidden="true" class="lucide lucide-play" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" /> </svg>Trailer <span>1:30</span></span>
+  </button>
+</section>
+
+<section class="col sec-player" id="demo" aria-labelledby="h-demo">
+  <h2 id="h-demo">Spec-WAM in action</h2>
+  <figure id="player" class="player" tabindex="-1">
+    <div class="player-root" data-player-root>
+      <div class="player-media" data-player-media>
+        <picture class="pl-poster" data-player-poster>
+          <source type="image/avif" media="(min-width: 700px)" srcset="media/fr3/box_pair3-1680x560.avif">
+          <source type="image/avif" srcset="media/fr3/box_pair3-720x960.avif">
+          <source type="image/jpeg" media="(min-width: 700px)" srcset="media/fr3/box_pair3-1680x560.jpg">
+          <img src="media/fr3/box_pair3-720x960.jpg" width="1680" height="560" loading="lazy" alt="Pair 3 at t = 22.5&#8239;s: the native-inference trial and the Spec-WAM trial, each labelled with its method, clock and recorded speed.">
+        </picture>
+      </div>
+      <div class="player-timeline" data-player-timeline>
+        <noscript><svg class="pl-static sw" viewBox="0 0 880 148" width="880" height="148" role="img" aria-label="Decision timeline of pair 3 from 18.5 to 22.5 seconds, values from the trial log. Waits that end in this window: native inference 453, 449, 452 and 452 ms; Spec-WAM 207, 201 and 202 ms when a draft is reused and 555 ms for one fresh decision. A native wait that starts at 22.48 seconds is still running at 22.5 seconds."><rect class="sw-track" x="0.0" y="18" width="640.0" height="32"/><rect class="sw-execute" x="32.5" y="18" width="85.6" height="32" rx="2"/><rect class="sw-execute" x="203.5" y="18" width="85.6" height="32" rx="2"/><rect class="sw-execute" x="374.6" y="18" width="85.4" height="32" rx="2"/><rect class="sw-execute" x="545.4" y="18" width="85.5" height="32" rx="2"/><rect class="sw-wait" x="0.0" y="18" width="25.1" height="32" rx="2"/><rect class="sw-wait" x="123.8" y="18" width="71.9" height="32" rx="2"/><rect class="sw-wait" x="294.9" y="18" width="72.3" height="32" rx="2"/><rect class="sw-wait" x="465.8" y="18" width="72.3" height="32" rx="2"/><rect class="sw-wait" x="636.8" y="18" width="3.2" height="32" rx="2"/><rect class="sw-track" x="0.0" y="58" width="640.0" height="32"/><rect class="sw-execute" x="0.0" y="58" width="75.0" height="32" rx="2"/><rect class="sw-execute" x="117.8" y="58" width="85.4" height="32" rx="2"/><rect class="sw-execute" x="245.9" y="58" width="85.6" height="32" rx="2"/><rect class="sw-execute" x="427.7" y="58" width="85.3" height="32" rx="2"/><rect class="sw-execute" x="555.8" y="58" width="84.2" height="32" rx="2"/><rect class="sw-wait" x="81.0" y="58" width="33.1" height="32" rx="2"/><path class="sw-tick" transform="translate(114.1 91)" d="M-9.5 4 L-6.5 7 L-0.5 1"/><rect class="sw-wait" x="209.3" y="58" width="32.1" height="32" rx="2"/><path class="sw-tick" transform="translate(241.4 91)" d="M-9.5 4 L-6.5 7 L-0.5 1"/><rect class="sw-fresh" x="337.3" y="58" width="88.8" height="32" rx="2"/><rect class="sw-hatch" x="337.3" y="58" width="88.8" height="32" rx="2"/><rect class="sw-wait" x="519.0" y="58" width="32.4" height="32" rx="2"/><path class="sw-tick" transform="translate(551.4 91)" d="M-9.5 4 L-6.5 7 L-0.5 1"/><rect class="sw-draft" x="0.75" y="90.75" width="59.0" height="4.5" rx="1"/><rect class="sw-draft" x="118.65" y="90.75" width="71.6" height="4.5" rx="1"/><rect class="sw-draft" x="246.05" y="90.75" width="71.3" height="4.5" rx="1"/><rect class="sw-draft" x="429.05" y="90.75" width="71.5" height="4.5" rx="1"/><rect class="sw-draft" x="555.95" y="90.75" width="71.1" height="4.5" rx="1"/><text x="538.1" y="13" text-anchor="end">452&#8239;ms</text><text x="426.1" y="112" text-anchor="end">555&#8239;ms fresh</text><text x="551.4" y="112" text-anchor="end">202&#8239;ms</text><line class="sw-line-graphite" x1="80.5" x2="80.5" y1="118" y2="124"/><text class="sw-muted" x="84.0" y="138">19&#8239;s</text><line class="sw-line-graphite" x1="240.5" x2="240.5" y1="118" y2="124"/><text class="sw-muted" x="244.0" y="138">20&#8239;s</text><line class="sw-line-graphite" x1="400.5" x2="400.5" y1="118" y2="124"/><text class="sw-muted" x="404.0" y="138">21&#8239;s</text><line class="sw-line-graphite" x1="560.5" x2="560.5" y1="118" y2="124"/><text class="sw-muted" x="564.0" y="138">22&#8239;s</text><rect class="sw-ink" x="639.0" y="14" width="2" height="82"/><text x="652.0" y="39"><tspan class="sw-label-strong">Native</tspan><tspan class="sw-muted" dx="8">waiting for the next chunk</tspan></text><text x="652.0" y="79"><tspan class="sw-label-strong">Spec-WAM</tspan><tspan class="sw-muted" dx="8">executing</tspan></text></svg></noscript>
+      </div>
+      <div class="player-controls" data-player-controls>
+        <noscript><style>.player-controls { min-height: 0; }</style><p class="caption">The player needs JavaScript. The timeline above is pair 3 from 18.5 to 22.5&#8239;s. Open the video files: <a href="media/fr3/box_pair3-1680x560.mp4">side by side, 1680 &times; 560, 5.6&#8239;MB</a>; <a href="media/fr3/box_pair3-720x960.mp4">stacked, 720 &times; 960, 4.4&#8239;MB</a>.</p></noscript>
+      </div>
+    </div>
+    <figcaption class="caption"><strong>Paired trials.</strong> Each wait is drawn as a bar from the moment the controller sends feedback to the moment it receives the next action chunk. <span data-caption-pair>A Franka FR3 picks up a cardboard box: pair 3 of six paired trials. Both trials run <span class="nw">OpenWAM-&alpha;</span> on one RTX&nbsp;4090 with the same nominal box placement and sampling seed, start at policy start, and play at recorded speed. In this pair the mean wait, excluding each trial&rsquo;s first chunk, is 451.77&#8239;ms with native inference and 257.39&#8239;ms with <span class="nw">Spec-WAM</span> (1.76&times;). Over all six pairs it is 452.24&#8239;ms and 254.65&#8239;ms (1.78&times;), with comparable success.</span> Playback is silent. The comparison measures feedback latency, independent of trial duration.</figcaption>
+    <p class="player-file" data-player-file hidden></p>
+  </figure>
+</section>
+
+<section class="col" id="measure" aria-labelledby="h-measure">
+  <h2 id="h-measure">What the wait bars measure</h2>
+  <p class="prose">Feedback-to-action latency is the time from submitting feedback to receiving the next action chunk. It includes encoding the new observations and committed actions into the model&rsquo;s history, and generating the next chunk. It excludes sensor capture, actuation, and the time the current chunk takes to execute, so computation finished while the current chunk executes does not count.</p>
+  <p class="prose">On this robot a chunk has eight actions and lasts 0.53&#8239;s at 15&#8239;Hz. After each chunk, the arm holds its pose until it starts executing the next chunk. Latency is timed from sending feedback to receiving the next chunk; its mean is 452.24&#8239;ms with native inference and 254.65&#8239;ms with <span class="nw">Spec-WAM.</span> Of 317 <span class="nw">Spec-WAM</span> decisions, 265 reuse a draft and take 195.43&#8239;ms; the other 52 are fresh decisions, 48 after five reuses and 4 after a rejected check, and take 556.43&#8239;ms, because the check precedes recovery on one GPU. The waits are hard to see in the arm&rsquo;s motion, which is why the timeline draws them.</p>
+  <details class="disclosure">
+    <summary>Robot and timing setup</summary>
+    <p>Franka FR3 with a Franka Hand, 15&#8239;Hz. <span class="nw">OpenWAM-&alpha;</span> fine-tuned on 64 demonstrations. One RTX&nbsp;4090; compilation and the velocity cache in both configurations. Latency is measured on the robot client and excludes the first chunk of each trial.</p>
+  </details>
+  <figure class="key" aria-labelledby="key-cap">
+    <ul class="key-list">
+      <li><span class="key-bar"><svg class="kb" style="--s:0.53333" aria-hidden="true" focusable="false"><rect class="sw-execute" width="100%" height="100%" rx="2"/></svg></span><span>one chunk, eight actions, 0.53&#8239;s</span></li>
+      <li><span class="key-bar"><svg class="kb" style="--s:0.45224" aria-hidden="true" focusable="false"><rect class="sw-wait" width="100%" height="100%" rx="2"/></svg></span><span>wait with native inference, mean 452.24&#8239;ms</span></li>
+      <li class="key-tick"><span class="key-bar"><svg class="kb" style="--s:0.19543" aria-hidden="true" focusable="false"><rect class="sw-wait" width="100%" height="100%" rx="2"/><svg x="100%" y="100%" width="1" height="1" overflow="visible"><path class="sw-tick" d="M-9.5 6 L-6.5 9 L-0.5 3"/></svg></svg></span><span>wait when a draft is reused, mean 195.43&#8239;ms (265&nbsp;of&nbsp;317 decisions)</span></li>
+      <li><span class="key-bar"><svg class="kb" style="--s:0.55643" aria-hidden="true" focusable="false"><rect class="sw-fresh" width="100%" height="100%" rx="2"/><rect class="sw-hatch" width="100%" height="100%" rx="2"/></svg></span><span>fresh decision, mean 556.43&#8239;ms (52&nbsp;of&nbsp;317)</span></li>
+      <li class="key-draft"><span class="key-bar"><svg class="kb kb-draft" style="--s:0.456" aria-hidden="true" focusable="false"><rect class="sw-draft" width="100%" height="100%" rx="2"/></svg></span><span>drafting the next chunk while the current one executes</span></li>
+    </ul>
+    <figcaption id="key-cap" class="caption">Bars in this key are drawn at the timeline&rsquo;s scale. Means are over the six paired trials in the paper.</figcaption>
+  </figure>
+  <details class="disclosure">
+    <summary>Why a short gap remains around each wait</summary>
+    <p>The controller runs at 15&#8239;Hz. It sends feedback shortly after the chunk ends and starts the new chunk at its next control step, so the arm&rsquo;s hold is slightly longer than the latency.</p>
+  </details>
+  <details class="disclosure">
+    <summary>What the labels on single waits are</summary>
+    <p>Values on single waits come from the trial log and are rounded to the millisecond, as in the paper&rsquo;s figure. Means are quoted from the paper.</p>
+  </details>
+</section>
+
+<section class="col" id="abstract" aria-labelledby="h-abstract">
+  <h2 id="h-abstract">Abstract</h2>
+  <p class="prose">World-action models (WAMs) use video-generation priors to generate robot actions, but iterative denoising in video diffusion delays their response to new observations. Computing ahead during action execution can reduce this delay, yet the predicted video and actions may become inconsistent with the observations that actually arrive.</p>
+  <p class="prose">We introduce <span class="nw">Spec-WAM,</span> a training-free framework that couples speculation along two axes: i) denoising within each decision, and ii) prediction across control decisions. Specifically, within each decision, <span class="nw">Spec-WAM</span> extrapolates the model's clean-action estimates to draft upcoming denoising states, then verifies them in a single batched query, allowing multiple denoising steps to advance in one sequential round. Across decisions, the same pretrained WAM autoregressively drafts the next video-action trajectory while the robot executes its current action chunk. When a new observation arrives, <span class="nw">Spec-WAM</span> checks the drafted video under the observed history and reuses accepted drafts to produce the next action. A second model replica runs recovery in parallel with verification to limit the latency incurred when a draft is rejected.</p>
+  <p class="prose">On <span class="nw">RoboTwin 2.0</span> with unseen instructions, <span class="nw">Spec-WAM</span> keeps task success rate within <span class="nw">1 pp</span> of native inference across three WAMs, and yields the three fastest configurations in our main comparison, where <span class="nw">Spec-WAM</span> uses two GPUs and baselines one: With Next Forcing, it achieves 93.2% success at a mean feedback-to-action latency of <span class="nw">147 ms,</span> approximately half that of <span class="nw">Faster-WAM,</span> which retrains its model to generate less future video. In a separate run with seen instructions and its video program fixed, batched verification cuts Next Forcing's sequential action-model calls from 51 to 4.02. On a real-world Franka-FR3 arm, <span class="nw">Spec-WAM</span> reduces OpenWAM's mean latency by 1.78&times;.</p>
+  <details class="disclosure">
+    <summary>How the speedups were measured</summary>
+    <p>147&#8239;ms and 93.2% are 146.68&#8239;ms and 93.23% in paper Table&nbsp;2, which also lists <span class="nw">Faster-WAM.</span> Latency: <span class="nw">Spec-WAM</span> on two H100 GPUs, each baseline on one, no compilation; success rates come from separate runs. 1.78&times; is the ratio of mean latencies, 452.24&#8239;ms with native inference to 254.65&#8239;ms with <span class="nw">Spec-WAM,</span> over all decisions of the six paired FR3 trials (<span class="nw">OpenWAM-&alpha;,</span> one RTX&nbsp;4090, each trial&rsquo;s first chunk excluded), with comparable success.</p>
+  </details>
+</section>
+
+
+<section class="col" id="method" aria-labelledby="h-method">
+  <h2 id="h-method">How Spec-WAM works</h2>
+  <p class="prose">Spec-WAM drafts work along two axes. Within a decision, it checks several denoising steps together. Across decisions, it prepares the next video and actions while the robot moves.</p>
+
+  <figure class="fig paper-figure" id="fig-decision">
+    <a href="fig/specwam-pipeline.png" aria-label="Open the full-size Spec-WAM pipeline">
+      <img src="fig/specwam-pipeline.png" width="3200" height="1497" loading="lazy" alt="The robot executes the current action while a second replica prepares a draft. After feedback, Main checks the draft and Drafter starts recovery. The lower panels show the video update comparison and the verified action prefix.">
+    </a>
+    <figcaption class="caption"><strong>Paper Figure 2.</strong> On two GPUs, one replica checks the draft while the other starts recovery. Accepting the draft cancels recovery. On one GPU, recovery starts only if the check rejects the draft or no usable draft is available.</figcaption>
+  </figure>
+
+  <h3 id="fig-denoising">Denoising axis</h3>
+  <p class="prose">Each solver step usually needs a model call at the previous state. Spec-WAM uses the two latest clean-action estimates to extrapolate later states without more model calls. At initialization and below the low-noise threshold, it holds the latest estimate fixed.</p>
+  <p class="prose">The model evaluates all drafted states in one batched query. The solver keeps the longest prefix whose cumulative error stays within budget at every step, then resumes from the last accepted state using its saved velocity. If no step passes, it takes one Euler step and queries the new state.</p>
+
+  <div class="table-wrap" role="region" aria-labelledby="batch-cap">
+    <table class="data batch-cost">
+      <caption class="caption" id="batch-cap"><strong>Paper Table 1.</strong> Batch cost. <i>k</i> is the number of states per query. <i>T<sub>k</sub>/T<sub>1</sub></i> compares batch time with one state. The last column shows sequential calls per decision, native to Spec-WAM.</caption>
+      <thead>
+        <tr><th scope="col">Model</th><th scope="col"><i>k</i></th><th scope="col"><i>T<sub>k</sub>/T<sub>1</sub></i></th><th scope="col">Queries</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">Next Forcing</th><td>&le;49</td><td>1.52&ndash;2.00</td><td>51 &rarr; 4.02</td></tr>
+        <tr><th scope="row">OpenWAM-&alpha;</th><td>10</td><td>1.25</td><td>4 &rarr; 1</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="caption">With seen instructions and a fixed video schedule, Next Forcing used four calls in 9,025 of 9,481 chunks. The average includes the initial query and the final cache write.</p>
+  <details class="disclosure">
+    <summary>How we measured batch cost</summary>
+    <p>On one H200, the 49-state query took 1.52 and 2.00 times as long as a single-state query after one and 35 chunks of history, respectively. We timed it on the LingBot-VA checkpoint, which shares its architecture with Next Forcing. The OpenWAM-&alpha; measurement uses eager execution.</p>
+  </details>
+
+  <h3>Execution axis</h3>
+  <p class="prose">While the robot executes its current action chunk, the same pretrained model predicts the next observation and drafts the next video and actions. When real feedback arrives, the model recomputes one saved video update. The draft passes if the correction is small relative to the saved update.</p>
+  <p class="prose">After the video passes, direct action reuse returns the drafted actions. Checked continuation verifies the saved action prefix under the new observation and solves the remaining steps. A rejected or unfinished draft triggers recovery from the real observation.</p>
+
+  <figure class="fig" id="fig-drafts" data-svg="fig/fig3-drafts" style="--ar:1120/450;--ar-p:358/660" data-alt="Two groups of simulation frames. Accepted: observed frames and the frames predicted by the draft agree. Rejected: the frames predicted by the draft diverge from the observations recorded after recovery.">
+    <div class="fig-svg"></div>
+    <noscript><p class="fig-fallback">Accepted: the observed frames and the frames predicted by the draft agree. Rejected: the predicted frames diverge from the observations recorded after recovery.</p></noscript>
+    <figcaption class="caption"><strong>Draft examples.</strong> Next Forcing on RoboTwin&nbsp;2.0: an accepted draft that agrees with later observations, and a rejected draft compared with observations after recovery. Dashed outlines mark the same region in both rows.</figcaption>
+  </figure>
+
+</section>
+
+<section class="col" id="results" aria-labelledby="h-results">
+  <h2 id="h-results">Results on RoboTwin 2.0</h2>
+  <p class="prose">Across 50 tasks, Spec-WAM reduces latency on all three models while keeping average success within one percentage point of native inference.</p>
+
+  <figure class="fig paper-figure" id="fig-chart">
+    <a href="fig/robotwin-sr-latency.png" title="Open full-size figure" aria-label="Open full-size RoboTwin success and latency plot">
+      <img src="fig/robotwin-sr-latency.png" alt="Next Forcing with Spec-WAM has the lowest mean latency at 146.68 ms. OpenWAM-alpha with Spec-WAM has the highest average success at 94.01%." width="2400" height="1569" loading="lazy">
+    </a>
+    <figcaption class="caption"><strong>Paper Figure 1.</strong> Arrows connect each model to its Spec-WAM variant. The dotted line traces the Pareto frontier. The log latency axis is compressed above 450&#8239;ms.</figcaption>
+  </figure>
+
+  <div class="table-wrap" role="region" aria-labelledby="t1-cap">
+    <table class="data t-quality" aria-describedby="quality-notes">
+      <caption id="t1-cap" class="caption"><strong>Paper Table 2.</strong> Success rate (%) and mean feedback-to-action latency (ms) on RoboTwin&nbsp;2.0.</caption>
+      <thead>
+        <tr><th scope="col">Method</th><th scope="col">Clean</th><th scope="col">Rand.</th><th scope="col">Avg.</th><th scope="col">Lat. (ms)</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row"><span class="nw">Fast-WAM&dagger;</span></th><td>91.88</td><td>91.78</td><td>91.83</td><td>371.26</td></tr>
+        <tr><th scope="row"><span class="nw">Faster-WAM&dagger;</span></th><td>92.78</td><td>92.26</td><td>92.52</td><td>290.82</td></tr>
+        <tr><th scope="row">Motus&dagger;</th><td>88.66</td><td>87.02</td><td>87.84</td><td>1,769.24</td></tr>
+      </tbody>
+      <tbody>
+        <tr><th scope="row"><span class="nw">LingBot-VA</span></th><td>91.54</td><td>90.51</td><td>91.04</td><td>6,383.76</td></tr>
+        <tr class="is-spec"><th scope="row">+ <span class="nw">Spec-WAM</span></th><td>90.84</td><td>90.25</td><td>90.56 <span class="delta">(&minus;0.48)</span></td><td class="rank-2">176.14</td></tr>
+      </tbody>
+      <tbody>
+        <tr><th scope="row">Next Forcing</th><td class="rank-1">94.36</td><td class="rank-3">92.50</td><td class="rank-3">93.46</td><td>5,009.50</td></tr>
+        <tr class="is-spec"><th scope="row">+ <span class="nw">Spec-WAM</span></th><td class="rank-2">94.32</td><td>92.04</td><td>93.23 <span class="delta">(&minus;0.23)</span></td><td class="rank-1">146.68</td></tr>
+      </tbody>
+      <tbody>
+        <tr><th scope="row"><span class="nw">OpenWAM-&alpha;</span></th><td>93.96</td><td class="rank-2">93.48</td><td class="rank-2">93.73</td><td>286.13</td></tr>
+        <tr class="is-spec"><th scope="row">+ <span class="nw">Spec-WAM</span></th><td class="rank-3">94.17</td><td class="rank-1">93.85</td><td class="rank-1">94.01 <span class="delta">(+0.28)</span></td><td class="rank-3">224.00</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="caption" id="quality-notes">Green marks the top three values in each column. Parentheses show the change in average success in percentage points. &dagger;&#8239;Published success rates. We evaluated the other rows with unseen instructions.</p>
+  <p class="caption">We measured latency without compilation on two H100 GPUs for Spec-WAM and one for each baseline. Success rates come from separate runs.</p>
+  <details class="disclosure">
+    <summary>Where the latency savings come from</summary>
+    <p>On LingBot-VA and Next Forcing, the batched action solver and four video denoising steps instead of 25 account for most of the reduction. Drafting during execution further reduces mean latency by a factor of 1.89 on LingBot-VA and 2.27 on Next Forcing. Both the four-step reference and Spec-WAM use two H100 GPUs in this comparison.</p>
+  </details>
+
+  <h3>What does video verification add?</h3>
+  <figure class="fig paper-figure" id="fig-video-gate">
+    <a href="fig/video-gate-ablation.png" aria-label="Open the full-size video verification ablation">
+      <img src="fig/video-gate-ablation.png" width="2240" height="670" loading="lazy" alt="Success rates for native inference, always accepting the video draft, and residual-ratio verification. OpenWAM scores 95.50%, 92.58% and 94.92%. Next Forcing scores 94.08%, 93.33% and 93.58%.">
+    </a>
+    <figcaption class="caption"><strong>Paper Figure 4.</strong> Video verification improves success over always accepting the video draft. Both speculative variants retain action checks. These runs use seen instructions and a residual-ratio threshold of 0.2 for the gated variant.</figcaption>
+  </figure>
+
+  <h3>Execution-axis gains on a single GPU</h3>
+  <p class="prose">With the same four video steps and batched action solver, drafting during execution cuts Next Forcing&rsquo;s mean latency from 328.08 to 157.85&#8239;ms on one H100 (2.08&times;). In separate runs over 1,200 episodes, success is 92.58% against 91.92% for the reference.</p>
+  <h3 id="optimized">Further gains on optimized OpenWAM-&alpha;</h3>
+  <p class="prose">Spec-WAM can also draft during execution when both runs already use compilation, velocity caching and CUDA Graphs. With direct action reuse, the mean replay latency on one H100 falls from 97.23 to 66.52&#8239;ms.</p>
+  <div class="table-wrap" role="region" aria-labelledby="backend-cap">
+    <table class="data backend">
+      <caption class="caption" id="backend-cap"><strong>Paper Table 5, OpenWAM-&alpha;.</strong> Mean latency (ms) on the same replayed observations. Spec-WAM means are weighted by the acceptance rate measured in closed-loop trials.</caption>
+      <thead><tr><th scope="col">Backend</th><th scope="col">Reference</th><th scope="col">Spec-WAM</th><th scope="col">Speedup</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Compile + cache</th><td>118.13</td><td>83.41</td><td>1.42&times;</td></tr>
+        <tr><th scope="row">+ CUDA Graphs</th><td>97.23</td><td>66.52</td><td>1.46&times;</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Distribution shift on LIBERO-Plus</h3>
+  <p class="prose">On <span class="nw">LIBERO-Plus,</span> <span class="nw">OpenWAM-&alpha;</span> with <span class="nw">Spec-WAM</span> averages 70.8% success against 70.4% for native inference and stays within 1.3&#8239;pp of it under each of seven shifts.</p>
+</section>
+
+<section class="col" id="trials" aria-labelledby="h-trials">
+  <h2 id="h-trials">Real-robot trials</h2>
+  <p class="prose">In each of the six main-study box pairs, the two trials share the nominal box placement and the sampling seed. Over the six pairs, <span class="nw">Spec-WAM</span> lowers the mean latency of <span class="nw">OpenWAM-&alpha;</span> from 452.24 to 254.65&#8239;ms (1.78&times;) with comparable success; the speedup of each pair lies between 1.75&times; and 1.82&times;.</p>
+
+  <div class="table-wrap" role="region" aria-labelledby="t2-cap">
+    <table class="data t-pairs">
+      <caption id="t2-cap" class="caption"><strong>FR3 trials.</strong> Mean latency (ms) over the decisions of each trial, excluding its first chunk. Franka FR3, <span class="nw">OpenWAM-&alpha;,</span> one RTX&nbsp;4090.</caption>
+      <thead>
+        <tr><th scope="col">Pair</th><th scope="col">Native</th><th scope="col"><span class="nw">Spec-WAM</span></th><th scope="col">Speedup</th><th scope="col"><span class="vh">Player</span></th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">1</th><td>451.67</td><td>257.58</td><td>1.75&times;</td><td><button class="btn btn-play" type="button" data-play-pair="box_pair1" data-play-t="20"><svg aria-hidden="true" class="lucide lucide-play" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" /> </svg><span class="vh-narrow">Play pair 1</span></button></td></tr>
+        <tr><th scope="row">2</th><td>452.38</td><td>250.12</td><td>1.81&times;</td><td><button class="btn btn-play" type="button" data-play-pair="box_pair2" data-play-t="20"><svg aria-hidden="true" class="lucide lucide-play" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" /> </svg><span class="vh-narrow">Play pair 2</span></button></td></tr>
+        <tr><th scope="row">3</th><td>451.77</td><td>257.39</td><td>1.76&times;</td><td><button class="btn btn-play" type="button" data-play-pair="box_pair3" data-play-t="22.5"><svg aria-hidden="true" class="lucide lucide-play" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" /> </svg><span class="vh-narrow">Play pair 3</span></button></td></tr>
+        <tr><th scope="row">4</th><td>452.45</td><td>256.31</td><td>1.77&times;</td><td><button class="btn btn-play" type="button" data-play-pair="box_pair4" data-play-t="20"><svg aria-hidden="true" class="lucide lucide-play" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" /> </svg><span class="vh-narrow">Play pair 4</span></button></td></tr>
+        <tr><th scope="row">5</th><td>452.60</td><td>257.28</td><td>1.76&times;</td><td><button class="btn btn-play" type="button" data-play-pair="box_pair5" data-play-t="20"><svg aria-hidden="true" class="lucide lucide-play" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" /> </svg><span class="vh-narrow">Play pair 5</span></button></td></tr>
+        <tr><th scope="row">6</th><td>452.53</td><td>249.13</td><td>1.82&times;</td><td><button class="btn btn-play" type="button" data-play-pair="box_pair6" data-play-t="20"><svg aria-hidden="true" class="lucide lucide-play" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" /> </svg><span class="vh-narrow">Play pair 6</span></button></td></tr>
+      </tbody>
+      <tbody class="t-total">
+        <tr><th scope="row">All decisions</th><td>452.24</td><td>254.65</td><td>1.78&times;</td><td></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Box and eraser trials</h3>
+  <p class="prose">We ran ten trials per task and configuration using a second checkpoint. Eraser: from 451.48 to 251.46&#8239;ms (1.80&times;); 8 of 10 trials succeed with native inference and 8 of 10 with <span class="nw">Spec-WAM.</span> Box: from 448.72 to 250.82&#8239;ms (1.79&times;); 7 of 10 and 6 of 10. All decisions: from 450.10 to 251.12&#8239;ms (1.79&times;); 15 of 20 and 14 of 20. The four pairs playable here are, for each task, the two slots with the smallest numbers in which both configurations succeed. They are not a random sample.</p>
+  <details class="disclosure">
+    <summary>Second checkpoint and object placement</summary>
+    <p><span class="nw">OpenWAM-&alpha;</span> fine-tuned on 256 scripted demonstrations of both tasks. In each slot both configurations run back to back with the same sampling seed. The object is reset before every trial, so the two start positions of a slot are close but not identical: they differ by at most 10&#8239;mm (eraser) and 3&#8239;mm (box).</p>
+  </details>
+  <p class="play-row">
+    <button class="btn btn-play" type="button" data-play-pair="box_slot3" data-play-t="20">Play box, slot 3</button>
+    <button class="btn btn-play" type="button" data-play-pair="box_slot5" data-play-t="20">Play box, slot 5</button>
+    <button class="btn btn-play" type="button" data-play-pair="eraser_slot1" data-play-t="20">Play eraser, slot 1</button>
+    <button class="btn btn-play" type="button" data-play-pair="eraser_slot4" data-play-t="20">Play eraser, slot 4</button>
+  </p>
+</section>
+
+<section class="col" id="limitations" aria-labelledby="h-limitations">
+  <h2 id="h-limitations">Limitations</h2>
+  <p class="prose">Each decision drafts one predicted future. The video check only accepts or rejects a draft. The checks preserve neither the model&rsquo;s sampling distribution nor its dense solution, so task success is an empirical result, not a guarantee. On one GPU, a rejected draft pays for the check and then for recovery. The real-robot results cover two pick-up tasks on one arm.</p>
+  <figure class="fig" id="fig-failure" data-svg="fig/fig6-failed-episode" style="--ar:1120/200;--ar-p:358/232" data-alt="Five frames of a failed simulated episode, task hang a black mug, at steps 0, 80, 160, 272 and 900.">
+    <div class="fig-svg"></div>
+    <noscript><p class="fig-fallback">Five frames of a failed simulated episode, task &lsquo;hang a black mug&rsquo;, at steps 0, 80, 160, 272 and 900.</p></noscript>
+    <figcaption class="caption"><strong>Figure 6.</strong> A failed episode. RoboTwin&nbsp;2.0, simulation, <span class="nw">OpenWAM-&alpha;</span> with <span class="nw">Spec-WAM,</span> task &lsquo;hang a black mug&rsquo;. Sampled frames, not continuous playback.</figcaption>
+  </figure>
+</section>
+
+</main>
+
+<footer class="site-footer col">
+  <a href="mailto:siyuan@tamu.edu">siyuan@tamu.edu</a>
+  <a href="#top">Back to top <svg aria-hidden="true" class="lucide lucide-arrow-up" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m5 12 7-7 7 7" /> <path d="M12 19V5" /> </svg></a>
+</footer>
+</body>
+</html>

@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 358 660">
+<defs><clipPath id="f3-c-p-accept-observed-1"><rect x="3" y="44" width="164" height="118.9" rx="4"/></clipPath><clipPath id="f3-c-p-accept-observed-2"><rect x="179" y="44" width="164" height="118.9" rx="4"/></clipPath><clipPath id="f3-c-p-accept-predicted-1"><rect x="3" y="196.9" width="164" height="118.9" rx="4"/></clipPath><clipPath id="f3-c-p-accept-predicted-2"><rect x="179" y="196.9" width="164" height="118.9" rx="4"/></clipPath><clipPath id="f3-c-p-reject-observed-1"><rect x="3" y="381.8" width="164" height="118.9" rx="4"/></clipPath><clipPath id="f3-c-p-reject-observed-2"><rect x="179" y="381.8" width="164" height="118.9" rx="4"/></clipPath><clipPath id="f3-c-p-reject-predicted-1"><rect x="3" y="534.7" width="164" height="118.9" rx="4"/></clipPath><clipPath id="f3-c-p-reject-predicted-2"><rect x="179" y="534.7" width="164" height="118.9" rx="4"/></clipPath></defs>
+<text class="sw-label-strong" x="0" y="14">Accepted</text>
+<text class="sw-muted" x="0" y="34">Observed</text>
+<image href="fig/frames/f3-accept-observed-1.webp" x="3" y="44" width="164" height="118.9" preserveAspectRatio="xMidYMid slice" clip-path="url(#f3-c-p-accept-observed-1)"/>
+<rect class="sw-photo-line sw-dashed" x="52.2" y="97.98" width="83.37" height="38.95" rx="13.39"/>
+<image href="fig/frames/f3-accept-observed-2.webp" x="179" y="44" width="164" height="118.9" preserveAspectRatio="xMidYMid slice" clip-path="url(#f3-c-p-accept-observed-2)"/>
+<rect class="sw-photo-line sw-dashed" x="228.2" y="97.98" width="83.37" height="38.95" rx="13.39"/>
+<text class="sw-muted" x="0" y="183.9">Predicted by the draft</text>
+<image href="fig/frames/f3-accept-predicted-1.webp" x="3" y="196.9" width="164" height="118.9" preserveAspectRatio="xMidYMid slice" clip-path="url(#f3-c-p-accept-predicted-1)"/>
+<rect class="sw-photo-line sw-dashed" x="52.2" y="257.03" width="83.37" height="38.95" rx="13.39"/>
+<rect class="sw-draft" x="0" y="193.9" width="170" height="124.9" rx="6"/>
+<circle class="sw-paper" cx="167" cy="196.9" r="12"/>
+<path class="sw-tick" d="M161 196.9 L165.5 201.1 L173 192.7"/>
+<image href="fig/frames/f3-accept-predicted-2.webp" x="179" y="196.9" width="164" height="118.9" preserveAspectRatio="xMidYMid slice" clip-path="url(#f3-c-p-accept-predicted-2)"/>
+<rect class="sw-photo-line sw-dashed" x="228.2" y="257.03" width="83.37" height="38.95" rx="13.39"/>
+<rect class="sw-draft" x="176" y="193.9" width="170" height="124.9" rx="6"/>
+<circle class="sw-paper" cx="343" cy="196.9" r="12"/>
+<path class="sw-tick" d="M337 196.9 L341.5 201.1 L349 192.7"/>
+<text class="sw-label-strong" x="0" y="351.8">Rejected</text>
+<text class="sw-muted" x="0" y="371.8">Observed</text>
+<image href="fig/frames/f3-reject-observed-1.webp" x="3" y="381.8" width="164" height="118.9" preserveAspectRatio="xMidYMid slice" clip-path="url(#f3-c-p-reject-observed-1)"/>
+<rect class="sw-photo-line sw-dashed" x="67.23" y="398.2" width="92.25" height="70.38" rx="30.98"/>
+<image href="fig/frames/f3-reject-observed-2.webp" x="179" y="381.8" width="164" height="118.9" preserveAspectRatio="xMidYMid slice" clip-path="url(#f3-c-p-reject-observed-2)"/>
+<rect class="sw-photo-line sw-dashed" x="243.23" y="398.2" width="92.25" height="70.38" rx="17.22"/>
+<text class="sw-muted" x="0" y="521.7">Predicted by the draft</text>
+<image href="fig/frames/f3-reject-predicted-1.webp" x="3" y="534.7" width="164" height="118.9" preserveAspectRatio="xMidYMid slice" clip-path="url(#f3-c-p-reject-predicted-1)"/>
+<rect class="sw-photo-line sw-dashed" x="67.23" y="554.52" width="92.25" height="75.85" rx="36.26"/>
+<rect class="sw-draft" x="0" y="531.7" width="170" height="124.9" rx="6"/>
+<circle class="sw-paper" cx="167" cy="534.7" r="12"/>
+<path class="sw-cross" d="M162.2 529.9 L171.8 539.5 M171.8 529.9 L162.2 539.5"/>
+<image href="fig/frames/f3-reject-predicted-2.webp" x="179" y="534.7" width="164" height="118.9" preserveAspectRatio="xMidYMid slice" clip-path="url(#f3-c-p-reject-predicted-2)"/>
+<rect class="sw-photo-line sw-dashed" x="243.23" y="554.52" width="92.25" height="75.85" rx="17.77"/>
+<rect class="sw-draft" x="176" y="531.7" width="170" height="124.9" rx="6"/>
+<circle class="sw-paper" cx="343" cy="534.7" r="12"/>
+<path class="sw-cross" d="M338.2 529.9 L347.8 539.5 M347.8 529.9 L338.2 539.5"/>
+</svg>
