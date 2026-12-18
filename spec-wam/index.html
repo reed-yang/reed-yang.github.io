@@ -21,10 +21,10 @@
 <link rel="preload" href="fonts/IBMPlexSans-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="media/trailer-poster.png" as="image" fetchpriority="high">
 <link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="player.css">
+<link rel="stylesheet" href="player.css?v=2">
 <noscript><style>.fig-svg { display: none; }</style></noscript>
 <script src="page.js?v=2" defer></script>
-<script src="player.js" defer></script>
+<script src="player.js?v=2" defer></script>
 </head>
 <body id="top">
 <svg class="sw-defs" aria-hidden="true" focusable="false" width="0" height="0">
@@ -87,7 +87,7 @@
           <source type="image/avif" media="(min-width: 700px)" srcset="media/fr3/box_pair3-1680x560.avif">
           <source type="image/avif" srcset="media/fr3/box_pair3-720x960.avif">
           <source type="image/jpeg" media="(min-width: 700px)" srcset="media/fr3/box_pair3-1680x560.jpg">
-          <img src="media/fr3/box_pair3-720x960.jpg" width="1680" height="560" loading="lazy" alt="Pair 3 at t = 22.5&#8239;s: the native-inference trial and the Spec-WAM trial, each labelled with its method, clock and recorded speed.">
+          <img src="media/fr3/box_pair3-720x960.jpg" width="1680" height="560" loading="lazy" alt="Pair 3 at t = 22.5&#8239;s: the native-inference trial and the Spec-WAM trial, each labelled with its method, clock and playback speed.">
         </picture>
       </div>
       <div class="player-timeline" data-player-timeline>
@@ -97,7 +97,7 @@
         <noscript><style>.player-controls { min-height: 0; }</style><p class="caption">The player needs JavaScript. The timeline above is pair 3 from 18.5 to 22.5&#8239;s. Open the video files: <a href="media/fr3/box_pair3-1680x560.mp4">side by side, 1680 &times; 560, 5.6&#8239;MB</a>; <a href="media/fr3/box_pair3-720x960.mp4">stacked, 720 &times; 960, 4.4&#8239;MB</a>.</p></noscript>
       </div>
     </div>
-    <figcaption class="caption"><strong>Paired trials.</strong> Each wait is drawn as a bar from the moment the controller sends feedback to the moment it receives the next action chunk. <span data-caption-pair>A Franka FR3 picks up a cardboard box: pair 3 of six paired trials. Both trials run <span class="nw">OpenWAM-&alpha;</span> on one RTX&nbsp;4090 with the same nominal box placement and sampling seed, start at policy start, and play at recorded speed. In this pair the mean wait, excluding each trial&rsquo;s first chunk, is 451.77&#8239;ms with native inference and 257.39&#8239;ms with <span class="nw">Spec-WAM</span> (1.76&times;). Over all six pairs it is 452.24&#8239;ms and 254.65&#8239;ms (1.78&times;), with comparable success.</span> Playback is silent. The comparison measures feedback latency, independent of trial duration.</figcaption>
+    <figcaption class="caption"><strong>Paired trials.</strong> Each wait is drawn as a bar from the moment the controller sends feedback to the moment it receives the next action chunk. <span data-caption-pair>A Franka FR3 picks up a cardboard box: pair 3 of six paired trials. Both trials run <span class="nw">OpenWAM-&alpha;</span> on one RTX&nbsp;4090 with the same nominal box placement and sampling seed. The clocks show elapsed time since each policy started. In this pair the mean wait, excluding each trial&rsquo;s first chunk, is 451.77&#8239;ms with native inference and 257.39&#8239;ms with <span class="nw">Spec-WAM</span> (1.76&times;). Over all six pairs it is 452.24&#8239;ms and 254.65&#8239;ms (1.78&times;), with comparable success.</span> Playback is silent. The comparison measures feedback latency, independent of trial duration.</figcaption>
     <p class="player-file" data-player-file hidden></p>
   </figure>
 </section>

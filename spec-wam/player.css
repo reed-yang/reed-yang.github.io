@@ -2,7 +2,8 @@
    Tokens and timeline geometry (--pxs, --tl-*) come from style.css. */
 
 .player-media { position: relative; overflow: hidden; }
-.pl-video, .pl-poster, .pl-poster img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.pl-video, .pl-speed-labels, .pl-poster, .pl-poster img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.pl-speed-labels { pointer-events: none; }
 .pl-video { display: block; object-fit: contain; }
 .pl-poster img { display: block; object-fit: cover; }
 /* Covers the seam between the two panes so they read as two pictures. */
